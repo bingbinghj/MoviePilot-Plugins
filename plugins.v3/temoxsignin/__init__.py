@@ -42,12 +42,25 @@ class TemoxSignin(_PluginBase):
     plugin_name = "中国特摄联盟自动登录"
     plugin_desc = "每天自动登录中国特摄联盟，并处理站点算术验证。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "2.0.3"
+    plugin_version = "2.0.4"
     plugin_author = "bingbinghj"
     author_url = "https://github.com/bingbinghj"
     plugin_config_prefix = "temoxsignin_"
     plugin_order = 50
     auth_level = 1
+
+    def get_notification_types(self):
+        from app.sdk.notification import PluginNotificationSample, PluginNotificationType
+
+        return [
+            PluginNotificationType(
+                type="signin_result", name="登录结果", description="每日登录执行结束",
+                sample=PluginNotificationSample(
+                    title=f"{self.plugin_name}：登录成功", text="已完成每日登录",
+                    variables={"success": True, "run_time": "2026-12-30 09:00:00"},
+                ),
+            ),
+        ]
 
     _enabled = False
     _stopped = False
@@ -658,7 +671,13 @@ class TemoxSignin(_PluginBase):
 
         if self._notify:
             try:
-                self.post_message(title=f"{self.plugin_name}：{title}", text=message)
+                options = {}
+                if hasattr(_PluginBase, "get_notification_types"):
+                    options["notice_type"] = "signin_result"
+                    options["template_vars"] = {
+                        "success": success, "run_time": result["time"],
+                    }
+                self.post_message(title=f"{self.plugin_name}：{title}", text=message, **options)
             except Exception as err:
                 logger.warning(f"{self.plugin_name} 发送通知失败：{err}")
 

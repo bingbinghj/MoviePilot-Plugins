@@ -334,6 +334,7 @@ class TestP115ClientContracts(TestCase):
             "file_url": "https://example.invalid/image",
             "file_id": "123",
             "file_name": "poster.jpg",
+            "sha1": item["sha1"],
             "file_size": "128",
             "headers": {"user-agent": "image-ua", "cookie": "download-cookie"},
         }

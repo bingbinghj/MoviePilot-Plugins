@@ -1,5 +1,6 @@
 """Exercise 115 transfer checkpoints, MP scrape dispatch and ETK file scope together."""
 import importlib.util
+from contextlib import nullcontext
 import os
 import sys
 import threading
@@ -77,6 +78,8 @@ class SingleEpisodeTests(unittest.TestCase):
             "Path": Path, "_SchemaFileItem": case.file_type, "MediaType": case.types.MediaType,
             "MetaInfo": self.etk_module.MetaInfo, "scraping_lock": threading.RLock(),
             "logger": case.logger,
+            "StorageModuleCallPolicy": lambda storage, methods: types.SimpleNamespace(
+                storage_id=storage, reference_scope=nullcontext),
         })
         chain = types.SimpleNamespace(
             storagechain=types.SimpleNamespace(

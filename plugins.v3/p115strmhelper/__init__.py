@@ -117,6 +117,26 @@ class P115StrmHelper(_PluginBase):
     # 可使用的用户级别
     auth_level = 1
 
+    def get_notification_types(self):
+        from app.sdk.notification import PluginNotificationSample, PluginNotificationType
+
+        return [
+            PluginNotificationType(
+                type="task_result", name="任务通知", description="同步、签到或文件处理通知",
+                sample=PluginNotificationSample(
+                    title=f"{self.plugin_name}：同步完成", text="已生成 2 个 STRM 文件",
+                    variables={},
+                ),
+            ),
+            PluginNotificationType(
+                type="upload_batch", name="上传汇总", description="一批文件上传结束",
+                sample=PluginNotificationSample(
+                    title=f"{self.plugin_name}：上传完成", text="2 个文件，成功 1 个，失败 1 个",
+                    variables={"file_count": 2, "success_count": 1, "failure_count": 1},
+                ),
+            ),
+        ]
+
     api = None
     mcp_manager = None
     _rename_media_fields_cache = rename_media_fields_cacher

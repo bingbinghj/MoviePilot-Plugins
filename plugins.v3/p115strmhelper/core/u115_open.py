@@ -29,7 +29,6 @@ from oss2.exceptions import OssError
 from p115center import P115Center
 from p115center.schemas import UploadInfo
 from p115client.tool.attr import normalize_attr
-from p115client.type import DirNode
 from cryptography.hazmat.primitives import hashes
 from diskcache import Deque
 
@@ -1274,7 +1273,7 @@ class U115OpenHelper:
         :return: 迭代器，文件或文件夹信息
         """
         rate_limiter = RateLimiter(qps)
-        dir_nodes: Dict[int, DirNode] = {}
+        dir_nodes: Dict[int, Tuple[str, int]] = {}
         need_parent_id_set: Set[int] = set()
         files_info_path = configer.PLUGIN_TEMP_PATH / "u115_iter_files_simple"
         if files_info_path.exists():
@@ -1309,9 +1308,7 @@ class U115OpenHelper:
                 attr = normalize_attr(attr)
                 files_info.append(attr)
                 if attr.get("is_dir"):
-                    dir_nodes[attr["id"]] = DirNode(
-                        name=attr["name"], parent_id=attr["parent_id"]
-                    )
+                    dir_nodes[attr["id"]] = (attr["name"], attr["parent_id"])
                     if attr["id"] not in need_parent_id_set:
                         pre_sub_dirs_to_scan.append(attr["id"])
                     else:
@@ -1408,8 +1405,8 @@ class U115OpenHelper:
             pid = file["parent_id"]
             path = f"/{file['name']}"
             while pid != initial_cid:
-                path = f"/{dir_nodes[pid].name}" + path
-                pid = dir_nodes[pid].parent_id
+                name, pid = dir_nodes[pid]
+                path = f"/{name}" + path
             file["relpath"] = path
             file["path"] = full_path + path
             yield file

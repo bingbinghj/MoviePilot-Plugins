@@ -51,12 +51,12 @@ pkey=xxx;x_xhh_tokenid=xxx;imei=实际设备标识;device_info=实际设备型�
 原脚本里每日任务的 App 接口分两类：
 
 1. 普通接口请求
-   - 先请求 `https://hkey.qcciii.com/hkey` 获取 `hkey`、`_rnd`、`version`、`build`，请求携带当前设备的 `os_version`。
+   - 先请求 `https://heybox-meta-worker.yowiv08.workers.dev/hkey` 获取 `hkey`、`_rnd`、`version`、`build`，请求携带当前设备的 `os_version`。
    - 再把 `hkey`、`_rnd`、`imei`、`heybox_id`、`nonce`、客户端版本等参数拼到小黑盒接口 URL 上。
    - 用于任务列表、签到状态、帖子流、游戏推荐、评论列表等接口。
 
 2. 加密上报请求
-   - 原脚本没有在本地直接加密 App 上报内容，而是把待上报 JSON 发给 `hkey.qcciii.com/hkey`，参数 `mode=report`，同样携带当前设备的 `os_version`。
+   - 原脚本没有在本地直接加密 App 上报内容，而是把待上报 JSON 发给 `heybox-meta-worker.yowiv08.workers.dev/hkey`，参数 `mode=report`，同样携带当前设备的 `os_version`。
    - hkey 服务返回已经处理好的 `data`、`key`、`sid`、`hkey`、`_rnd`，插件校验签名时间与请求一致。
    - 插件再把这些字段以表单方式 POST 到 `https://data.xiaoheihe.cn`。
 
@@ -77,7 +77,7 @@ pkey=xxx;x_xhh_tokenid=xxx;imei=实际设备标识;device_info=实际设备型�
 
 ## 上游同步
 
-同步至 `yowiv08/heybox` 提交 `2a405b053ec97a0e7204272ea4af97ee025ac9b3`（2026-10-29）。
+同步至 `yowiv08/heybox` 提交 `fdad90752bfb4e5f11c5bc6370815ce7787f0548`（2026-12-22）。
 
 - 普通签名和加密上报补齐 `os_version`，校验并传递服务返回的 `_rnd`，修复签名服务 HTTP 400。
 - 设备字段按账号从 Cookie 读取；`channel` 可省略，旧 Cookie 需补充真实设备字段。
@@ -97,4 +97,4 @@ pkey=xxx;x_xhh_tokenid=xxx;imei=实际设备标识;device_info=实际设备型�
 
 ## V2 兼容
 
-版本 `1.2.3` 使用 V2 公开接口，保持原有账号与分享开关；新增任务设置独立保存。Cron 使用宿主配置时区，每次账号执行结束释放 HTTP 连接。
+版本 `1.2.4` 使用 V2 公开接口，保持原有账号与分享开关；新增任务设置独立保存。Cron 使用宿主配置时区，每次账号执行结束释放 HTTP 连接。

@@ -126,6 +126,10 @@ class TestV3TransferStrm(TestCase):
             "durable_event_topic": lambda event: event.value,
             "restore_download_added": self.durable.restore_download_added,
             "restore_transfer_result": self.durable.restore_transfer_result,
+            "CHANNEL_AUTHORIZATION_RECEIPT_TOPIC": getattr(
+                outbox_contract, "CHANNEL_AUTHORIZATION_RECEIPT_TOPIC", "channel.authorization.receipt"
+            ),
+            "_dispatch_authorization_receipt": MagicMock(),
             "DOWNLOAD_NOTIFICATION_TOPIC": outbox_contract.DOWNLOAD_NOTIFICATION_TOPIC,
             "DOWNLOAD_MODULE_TOPIC": outbox_contract.DOWNLOAD_MODULE_TOPIC,
             "DOWNLOAD_SUBTITLE_TOPIC": outbox_contract.DOWNLOAD_SUBTITLE_TOPIC,

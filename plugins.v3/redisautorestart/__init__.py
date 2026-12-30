@@ -42,12 +42,32 @@ class RedisAutoRestart(_PluginBase):
     plugin_name = "Redis异常自动重启"
     plugin_desc = "检测 Redis 连接异常或自动诊断日志中的 Redis 故障，并自动重启 MoviePilot。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "2.0.1"
+    plugin_version = "2.0.2"
     plugin_author = "bingbinghj"
     author_url = "https://github.com/bingbinghj"
     plugin_config_prefix = "redisautorestart_"
     plugin_order = 52
     auth_level = 1
+
+    def get_notification_types(self):
+        from app.sdk.notification import PluginNotificationSample, PluginNotificationType
+
+        return [
+            PluginNotificationType(
+                type="restart_trigger", name="触发重启", description="达到异常阈值，准备执行配置的操作",
+                sample=PluginNotificationSample(
+                    title=f"{self.plugin_name}：触发重启", text="Redis 连接异常",
+                    variables={},
+                ),
+            ),
+            PluginNotificationType(
+                type="check_result", name="检测结果", description="检测失败或已触发重启",
+                sample=PluginNotificationSample(
+                    title=f"{self.plugin_name}：检测失败", text="Redis 连接异常",
+                    variables={"success": False, "run_time": "2026-12-30 09:20:00", "restart_triggered": False, "failure_count": 2},
+                ),
+            ),
+        ]
 
     _enabled = False
     _stopped = False
@@ -438,7 +458,8 @@ class RedisAutoRestart(_PluginBase):
             return False, "插件已停止，未执行重启"
         if self._notify:
             try:
-                self.post_message(title=f"{self.plugin_name}：触发重启", text=detail)
+                options = {"notice_type": "restart_trigger"} if hasattr(_PluginBase, "get_notification_types") else {}
+                self.post_message(title=f"{self.plugin_name}：触发重启", text=detail, **options)
             except Exception as err:
                 logger.warning(f"{self.plugin_name} 发送重启通知失败：{err}")
 
@@ -546,7 +567,14 @@ class RedisAutoRestart(_PluginBase):
 
         if self._notify and (restart_triggered or not success):
             try:
-                self.post_message(title=f"{self.plugin_name}：{title}", text=f"{message}\n{detail}".strip())
+                options = {}
+                if hasattr(_PluginBase, "get_notification_types"):
+                    options["notice_type"] = "check_result"
+                    options["template_vars"] = {
+                        "success": success, "run_time": result["time"],
+                        "restart_triggered": restart_triggered, "failure_count": failure_count,
+                    }
+                self.post_message(title=f"{self.plugin_name}：{title}", text=f"{message}\n{detail}".strip(), **options)
             except Exception as err:
                 logger.warning(f"{self.plugin_name} 发送通知失败：{err}")
 

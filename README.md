@@ -53,7 +53,7 @@
 - `Cron 表达式`：默认每天执行一次。
 - `安全提问编号` / `安全提问答案`：账号设置了 Discuz 安全提问时填写，未设置保持默认。
 
-2026-10-23 首次登录已验证实际奖励 Cookie 与论坛积分标签。每日奖励只取当次登录响应，没有新奖励时不复用之前的提示。V2 版本为 `1.0.4`，V3 版本为 `2.0.3`。
+2026-10-23 首次登录已验证实际奖励 Cookie 与论坛积分标签。每日奖励只取当次登录响应，没有新奖励时不复用之前的提示。V2 版本为 `1.0.4`，V3 版本为 `2.0.4`。
 
 ## Redis异常自动重启
 
@@ -97,9 +97,9 @@
 
 ### 加密上报说明
 
-插件参考原脚本调用 `hkey.qcciii.com` 获取普通接口 `hkey` 和 `_rnd`，签名请求携带当前设备的 `os_version`。分享任务上报时，把待上报 JSON 通过 `mode=report` 交给 hkey 服务，拿到加密后的 `data/key/sid` 后再提交到 `data.xiaoheihe.cn`。
+插件沿用上游默认签名服务 `heybox-meta-worker.yowiv08.workers.dev`。请求包含接口路径、时间、设备标识、账号 ID 和系统版本。分享任务上报时，把待上报 JSON 通过 `mode=report` 交给 hkey 服务，拿到加密后的 `data/key/sid` 后再提交到 `data.xiaoheihe.cn`。
 
-游戏评价、限时发帖和删除均使用 App 签名。当前同步基准为上游 `2a405b0`（2026-10-29），补齐 `os_version` / `_rnd`，更新分享上报和评价请求，严格校验任务回查与执行结果。V2 版本为 `1.2.3`，V3 版本为 `2.2.3`。签到首响应缺少状态时保留待结算，最终最多回查 7 次、间隔 2 秒，以完整任务列表确认完成，不重复提交签到。
+游戏评价、限时发帖和删除均使用 App 签名。当前同步基准为上游 `fdad907`（2026-12-22），补齐 `os_version` / `_rnd`，更新分享上报和评价请求，严格校验任务回查与执行结果。V2 版本为 `1.2.4`，V3 版本为 `2.2.4`。签到首响应缺少状态时保留待结算，最终最多回查 7 次、间隔 2 秒，以完整任务列表确认完成，不重复提交签到。
 
 ## ETK 刮削完成通知
 
@@ -164,9 +164,9 @@ HTTP(S) 规则沿用原项目：命中后优先展示并解码 `file_name` 参�
 
 ## 115网盘储存
 
-插件 ID：`P115Disk`，本仓库提供 MoviePilot V3 `3.0.5`，同步 [DDSRem 原项目](https://github.com/DDSRem-Dev/MoviePilot-Plugins) 的 `3.0.4`（`8cc1786`），要求 MoviePilot >=3.2.12。
+插件 ID：`P115Disk`，本仓库提供 MoviePilot V3 `3.0.6`，同步 [DDSRem 原项目](https://github.com/DDSRem-Dev/MoviePilot-Plugins) 的 `3.0.4`（`8cc1786`），要求 MoviePilot >=3.2.12。
 
-原作者已补齐严格查询回执。本版保留其客户端、目录解析、SHA1 缓存和鉴权修复，仅继续修复严格查询命中旧文件缓存、降级查询不能确认实际状态的问题，保护洗版和同步删除后的文件核验。普通浏览继续复用缓存。详见[插件说明](plugins.v3/p115disk/README.md)。
+储存插件与 STRM 助手统一使用 `p115client 0.0.9.8.8.2`，兼容 `python-concurrenttools 0.2.3.1`。已安装两个插件的用户请一起更新并重建插件依赖，避免旧插件继续要求旧客户端。严格查询跳过旧文件缓存，保留洗版和同步删除后的文件核验。普通浏览继续复用缓存。详见[插件说明](plugins.v3/p115disk/README.md)。
 
 ## 兼容结构
 
@@ -186,9 +186,9 @@ package.v3.json    plugins.v3/
 
 | 插件 | V3 版本 | 适配内容 |
 | --- | --- | --- |
-| 中国特摄联盟自动登录 | 2.0.3 | 稳定 SDK、明确 API 模型、宿主时区、一次性任务取消和登录连接释放 |
-| Redis异常自动重启 | 2.0.1 | V3 缓存配置、手动 URL 优先、重启任务取消、真实重启状态和连接释放 |
-| 小黑盒每日任务 | 2.2.3 | App 签名、设备配置、分享和评价接口，严格校验任务回查；稳定 SDK、类型化 API、任务取消和连接释放 |
+| 中国特摄联盟自动登录 | 2.0.4 | 稳定 SDK、明确 API 模型、宿主时区、一次性任务取消和登录连接释放 |
+| Redis异常自动重启 | 2.0.2 | V3 缓存配置、手动 URL 优先、重启任务取消、真实重启状态和连接释放 |
+| 小黑盒每日任务 | 2.2.4 | App 签名、设备配置、分享和评价接口，严格校验任务回查；稳定 SDK、类型化 API、任务取消和连接释放 |
 | ETK刮削完成通知 | 3.0.6 | 原生 SDK、媒体批次隔离、最终现存范围与逐项 NFO 验收、电视剧剧集组及音乐主日志路由 |
 | Emby 302 反向代理 | 3.0.1 | 原生 SDK，CD2 挂载媒体源只显示文件名，沿用原有代理流程 |
 
@@ -196,15 +196,30 @@ V3 使用同一个仓库地址，刷新市场后安装或更新对应插件。�
 
 特摄联盟、Redis 和小黑盒的 Cron 使用 MoviePilot 配置时区。支持一次性任务接口的 V3 宿主在保存配置约 3 秒后执行“立即运行一次”；早期 V3 宿主直接执行。开关在执行前持久化复位，停用或重载会取消待执行任务。
 
+### 插件通知模板
+
+在支持插件通知模板的 MP V3 中，打开设置里的通知模板，按插件选择预览样本。模板通过 `{{ notice.type }}` 区分通知，原始标题和正文可用 `{{ notice.title }}` 和 `{{ notice.text }}`。未设置模板或宿主版本较早时沿用原通知。
+
+| 插件 | 通知类型 | 可用的额外变量 |
+| --- | --- | --- |
+| 特摄联盟 | `signin_result` | `success`、`run_time` |
+| 小黑盒 | `task_result` | `success`、`run_time`、`account_count`、`success_count` |
+| Redis | `restart_trigger` | 使用原通知标题和正文 |
+| Redis | `check_result` | `success`、`run_time`、`restart_triggered`、`failure_count` |
+| 115 网盘 STRM 助手 | `task_result` | 使用原通知标题和正文 |
+| 115 网盘 STRM 助手 | `upload_batch` | `file_count`、`success_count`、`failure_count` |
+
+STRM 助手的交互按钮和指令回复沿用原会话。ETK 刮削完成通知直接请求 ETK Webhook，独立于 MP 渠道通知模板。
+
 ## 115 网盘 STRM 助手（MP V3）
 
-插件 ID：`P115StrmHelper`，版本：`3.1.1`，要求 MoviePilot >=3.2.12。
+插件 ID：`P115StrmHelper`，版本：`3.1.2`，要求 MoviePilot >=3.2.12。
 
 同步 [DDSRem-Dev/MoviePilot-Plugins](https://github.com/DDSRem-Dev/MoviePilot-Plugins) 的 `3.1.0`（`8cc178621d4be638e46f9b78d574ec9fbf0bd3a7`），完整保留上游界面、离线重试、扫描、同步删除和依赖更新。界面资产复用上游发布包并校验 SHA256，源码位于 `frontend.v3/p115strmhelper`，遵循 [GPL-3.0](plugins.v3/p115strmhelper/LICENSE)。
 
-上游刮削事件仍以剧目录为范围。本版仅保留 `file_list` 与 `full_scan=false` 的精确事件范围：入库 201 集只处理 201 集，批次合并实际转移的分集，事件重放不重复执行；用户主动发起的全剧或全季操作仍按其原范围处理。
+上游刮削事件仍以剧目录为范围。本版保留 `file_list` 与 `full_scan=false` 的精确事件范围：入库 201 集只处理 201 集，批次合并实际转移的分集，事件重放不重复执行；用户主动发起的全剧或全季操作仍按其原范围处理。
 
-发布资产为 `P115StrmHelper_v3.1.1` 下的 `p115strmhelper_v3.1.1.zip`，附 SHA256 校验文件。回归设置 `MOVIEPILOT_SOURCE` 为 MP V3 源码路径，`TMPDIR` 指向测试目录，运行 `python -m unittest test_p115_single_episode`。测试使用真实 MP 事件和刮削代码及临时媒体，云端和资料源使用替身。上游解决这些剩余问题后可直接使用原版。
+发布资产为 `P115StrmHelper_v3.1.2` 下的 `p115strmhelper_v3.1.2.zip`，附 SHA256 校验文件。回归设置 `MOVIEPILOT_SOURCE` 为 MP V3 源码路径，`TMPDIR` 指向测试目录，运行 `python -m unittest test_p115_single_episode`。测试使用真实 MP 事件和刮削代码及临时媒体，云端和资料源使用替身。上游解决这些剩余问题后可直接使用原版。
 
 ## 免责声明
 

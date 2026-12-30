@@ -33,7 +33,7 @@ from .signature import make_web_signature
 
 API_BASE = "https://api.xiaoheihe.cn"
 DATA_BASE = "https://data.xiaoheihe.cn"
-HKEY_API = "https://hkey.qcciii.com/hkey"
+HKEY_API = "https://heybox-meta-worker.yowiv08.workers.dev/hkey"
 APP_UA = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) Chrome/41.0.2272.118 Safari/537.36 ApiMaxJia/1.0"
 APP_REFERER = "http://api.maxjia.com/"
 OK_STATE = "ok"
@@ -63,7 +63,7 @@ PATH_VIEW_TIME = "/bbs/app/link/view/time"
 PATH_DATA_REPORT = "/account/data_report/"
 PATH_BBS_POST = "/bbs/app/api/link/post"
 PATH_BBS_DELETE = "/bbs/app/link/delete"
-UPSTREAM_REVISION = "2a405b053ec97a0e7204272ea4af97ee025ac9b3"
+UPSTREAM_REVISION = "fdad90752bfb4e5f11c5bc6370815ce7787f0548"
 DEFAULT_POST_TITLE = "前面忘了中间忘了后面也忘了"
 DEFAULT_POST_CONTENT = "孩子很爱用，很好吃，会复购"
 DEFAULT_REVIEW_CONTENT = "好玩推荐游戏体验非常好"
@@ -497,7 +497,7 @@ class HeyboxSignin(_PluginBase):
     plugin_name = "小黑盒每日任务"
     plugin_desc = "根据小黑盒 App 接口执行每日签到和支持的每日任务。"
     plugin_icon = "Moviepilot_A.png"
-    plugin_version = "2.2.3"
+    plugin_version = "2.2.4"
     plugin_author = "bingbinghj"
     author_url = "https://github.com/bingbinghj"
     plugin_config_prefix = "heyboxsignin_"
@@ -505,6 +505,19 @@ class HeyboxSignin(_PluginBase):
     auth_level = 1
 
     MAX_ACCOUNT_COUNT = 20
+
+    def get_notification_types(self):
+        from app.sdk.notification import PluginNotificationSample, PluginNotificationType
+
+        return [
+            PluginNotificationType(
+                type="task_result", name="每日任务结果", description="全部账号执行结束",
+                sample=PluginNotificationSample(
+                    title=f"{self.plugin_name}：每日任务完成", text="2 个账号，成功 2 个",
+                    variables={"success": True, "run_time": "2026-12-30 09:10:00", "account_count": 2, "success_count": 2},
+                ),
+            ),
+        ]
 
     _enabled = False
     _stopped = False
@@ -1352,7 +1365,15 @@ class HeyboxSignin(_PluginBase):
                     f"{'成功' if item.get('success') else '失败'} {item.get('name')}: {item.get('message')}"
                     for item in items
                 ])
-                self.post_message(title=f"{self.plugin_name}：{title}", text=f"{message}\n{detail}".strip())
+                options = {}
+                if hasattr(_PluginBase, "get_notification_types"):
+                    options["notice_type"] = "task_result"
+                    options["template_vars"] = {
+                        "success": success, "run_time": result["time"],
+                        "account_count": len(items),
+                        "success_count": sum(bool(item.get("success")) for item in items),
+                    }
+                self.post_message(title=f"{self.plugin_name}：{title}", text=f"{message}\n{detail}".strip(), **options)
             except Exception as err:
                 logger.warning(f"{self.plugin_name} 发送通知失败：{err}")
         return result

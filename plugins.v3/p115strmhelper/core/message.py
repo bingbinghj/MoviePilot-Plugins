@@ -15,6 +15,16 @@ from ..core.i18n import i18n
 from ..schemas.upload import UploadResult
 
 
+try:
+    import app.sdk.notification
+except ModuleNotFoundError as exc:
+    if exc.name != "app.sdk.notification":
+        raise
+    _NOTICE_TEMPLATES = False
+else:
+    _NOTICE_TEMPLATES = True
+
+
 _BATCH_DELAY = 60
 
 
@@ -45,7 +55,14 @@ def post_message(
     返回仅表示已提交，不表示远端渠道已投递成功
     """
     text = _message_text(text, configer.get_config("language"))
-    configer.plugin_instance.post_message(
+    plugin = configer.plugin_instance
+    # 指令和交互回复保留原始按钮、正文与会话路由。
+    if (
+        _NOTICE_TEMPLATES and mtype == MessageType.Plugin
+        and channel is None and userid is None and not kwargs.get("buttons")
+    ):
+        kwargs.setdefault("notice_type", "task_result")
+    plugin.post_message(
         channel=channel,
         mtype=mtype,
         title=title,
@@ -267,10 +284,17 @@ class UploadNotifyAggregator:
                     lines.append(f"    {r.error_msg}")
 
         text = "\n".join(lines)
+        options = {}
+        if _NOTICE_TEMPLATES:
+            options["notice_type"] = "upload_batch"
+            options["template_vars"] = {
+                "file_count": total, "success_count": success_count, "failure_count": fail_count,
+            }
         self._plugin.post_message(
             mtype=MessageType.Plugin,
             title=title,
             text=_message_text(f"\n{text}\n", self._language),
+            **options,
         )
         logger.info(
             f"【上传通知】已发送聚合通知：共 {total} 个文件，"
